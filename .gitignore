@@ -1,0 +1,13 @@
+node_modules/
+
+# build output (npm run build recreates these from src/)
+extension/content.js
+extension/offscreen.js
+extension/options.js
+extension/background.js
+extension/early.js
+
+# packaged extension and its private signing key: never commit the key
+*.pem
+*.crx
+*.zip

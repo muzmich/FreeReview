@@ -1,0 +1,3 @@
+{ "name": "freereview", "version": "1.5.15", "type": "module", "private": true,
+  "scripts": { "build": "node tools/build.mjs", "publish": "node tools/publish.mjs", "test": "node tools/test.mjs" },
+  "dependencies": { "chess.js": "*", "esbuild": "*", "stockfish": "*" } }

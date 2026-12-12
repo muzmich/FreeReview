@@ -1,0 +1,25 @@
+import { createRequire } from 'module';
+import { Chess } from 'chess.js';
+import fs from 'fs';
+import { decodeTCN } from '../src/tcn.js';
+import { Engine } from '../src/engine.js';
+import { classifyGame } from '../src/classify.js';
+const require = createRequire(import.meta.url);
+const depth = +(process.argv[2] || 12);
+const tcn = "mCYQlBZJCK6LpF0SoELCnvCkdk5ZcM7PMu9zbsQIgmIBuBzIvDIBmBPBsHBzkszsjs46HR87R676sA!0AJSJfH0Uac67HZ7ZcIUDegXPIkDUf1ZS12UK2W?!EMJBWXBtXPSLknLEPR!6nlKvgnvlRtlCnuCItBENBA68uBISBJNUiyULyG87JQ76QH65HOLKOW5HGOHGAQKLWPGaOWabPOSBQILEIAbaOXaWXW";
+const moves = decodeTCN(tcn);
+const g = new Chess(); const fens = [g.fen()];
+for (const m of moves) { g.move(m); fens.push(g.fen()); }
+let eng;
+const sf = require('stockfish')('lite-single', (line) => eng.onLine(line));
+eng = new Engine((c) => sf.processCommand(c));
+await eng.init();
+const t0 = Date.now(); const evals = [];
+for (const f of fens) evals.push(await eng.evaluate(f, depth));
+console.log('analysis ms', Date.now() - t0, 'per pos', ((Date.now()-t0)/fens.length).toFixed(0));
+const book = JSON.parse(fs.readFileSync('src/book.json','utf8'));
+const r = classifyGame(fens[0], moves, evals, book);
+console.log('opening', r.opening, 'acc', r.accuracy);
+console.log(JSON.stringify(r.counts));
+console.log(r.moves.map(m => `${Math.floor(m.ply/2)+1}${m.color==='w'?'.':'...'}${m.san}:${m.cls}${['mistake','blunder','miss','inaccuracy'].includes(m.cls)?'(best '+m.bestSan+')':''}`).join(' '));
+console.log("rating", r.rating, "phases", JSON.stringify(r.phases)); console.log(JSON.stringify(r.moves[7])); sf.terminate?.(); process.exit(0);
