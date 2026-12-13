@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "FreeReview – 100% free Chess.com game analysis",
-  "version": "1.5.15",
-  "description": "Native-like free game review on chess.com: Stockfish analysis, accuracy and move classifications",
+  "version": "1.5.19",
+  "description": "Seamless free game review on chess.com: Stockfish analysis, accuracy and move classifications",
   "permissions": [
     "offscreen",
     "storage"
