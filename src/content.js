@@ -332,7 +332,7 @@ function ensureButtons() {
   const spots = [
     // [container, where to put it relative to chess.com's button, enabled]
     [document.querySelector('.game-review-buttons-component'), 'after', state.s.sidebarButton],
-    [document.querySelector('.game-over-modal-shell-buttons'), 'before', state.s.popupButton],
+    [document.querySelector('.game-over-modal-shell-buttons'), 'after', state.s.popupButton],
   ];
   for (const [spot, where, enabled] of spots) {
     if (!spot) continue;
