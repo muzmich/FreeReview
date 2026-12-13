@@ -1,0 +1,51 @@
+/* review mode: our view replaces the top of chess.com's sidebar; its nav controls + New game / Rematch stay below */
+#board-layout-sidebar.fr-active .tabs-component,
+#board-layout-sidebar.fr-active .sidebar-content > .underlined-tabs-component,
+#board-layout-sidebar.fr-active .sidebar-content > .evaluation-settings-component,
+#board-layout-sidebar.fr-active .sidebar-content > .eco-opening-component,
+#board-layout-sidebar.fr-active .sidebar-content > #live-game-tab-scroll-container,
+#board-layout-sidebar.fr-active .quick-analysis-component,
+#board-layout-sidebar.fr-active .game-review-buttons-component{display:none !important}
+#board-layout-sidebar.fr-active .sidebar-content > .fr-app-host{order:0;flex:1 1 auto;min-height:0;position:relative}
+#board-layout-sidebar.fr-active .sidebar-content > .game-buttons-container-component{order:1}
+#board-layout-sidebar.fr-active .sidebar-content > .game-review-emphasis-component{order:2}
+#board-layout-sidebar.fr-active .sidebar-content > .game-icons-container-component{order:3}
+#board-layout-sidebar:not(.fr-active) .fr-app-host{display:none}
+#board-layout-sidebar.fr-summary .sidebar-content > .game-buttons-container-component,
+#board-layout-sidebar.fr-summary .sidebar-content > .game-review-emphasis-component{display:none !important}
+#board-layout-sidebar.fr-active .sidebar-content > .game-buttons-container-component{margin-top:0;padding-bottom:16px !important}
+#board-layout-sidebar.fr-active .sidebar-content > .game-review-emphasis-component{padding-top:4px}
+/* 8px side padding under the panel, as on chess.com's review page (New game / Rematch carry their own 16px) */
+#board-layout-sidebar.fr-active .sidebar-content > .game-buttons-container-component{padding-left:8px !important;padding-right:8px !important}
+#board-layout-sidebar.fr-active .sidebar-content > .game-review-emphasis-component{margin-left:-8px;margin-right:-8px}
+.fr-badge{display:inline-block;width:17px;height:17px;margin-right:4px;vertical-align:-3px;pointer-events:none}
+.fr-badge svg,.fr-icon svg,.fr-btn-logo svg{width:100%;height:100%;display:block}
+/* Free Review button: clone of chess.com's button, repainted with --fr-accent (set from src/theme.js) */
+.fr-btn.fr-clone{gap:10px;color:#fff !important;background:linear-gradient(var(--fr-accent),color-mix(in srgb,var(--fr-accent) 72%,#000)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 color-mix(in srgb,var(--fr-accent) 55%,#000),0 1px 2px rgba(0,0,0,.14),0 2px 4px rgba(0,0,0,.1) !important}
+.fr-btn.fr-clone:hover{filter:brightness(1.1)}
+.fr-btn.fr-clone:disabled{opacity:.5;cursor:default}
+.game-review-buttons-component > .fr-btn.fr-clone{margin-top:10px}
+.game-over-modal-shell-buttons > .fr-btn.fr-clone{margin-bottom:8px}
+.fr-btn-logo{width:26px;height:26px;display:inline-block;flex:none}
+/* fallback when chess.com's button isn't found */
+.fr-btn.fr-fallback{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;margin-top:10px;border:0;border-radius:8px;cursor:pointer;font:800 18px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff;background:var(--fr-accent);box-shadow:0 4px 0 color-mix(in srgb,var(--fr-accent) 55%,#000)}
+.fr-board-low,.fr-board-high{position:absolute;inset:0;pointer-events:none}
+.fr-board-high{z-index:5}
+.fr-sq{position:absolute;width:12.5%;height:12.5%;opacity:.5}
+.fr-icon{position:absolute;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.fr-evalbar{position:absolute;top:0;bottom:0;left:-40px;width:30px;background:#403d39;border-radius:2px;overflow:hidden;pointer-events:none;z-index:5}
+.fr-eb-white{position:absolute;left:0;right:0;background:#fff;transition:height 1s ease-in}
+.fr-eb-txt{position:absolute;left:0;right:0;padding:4px 0;text-align:center;font:600 10px/14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.fr-eb-txt.w{color:#403d39}.fr-eb-txt.b{color:#fff}
+/* games list */
+.game-accuracy-component:has(.fr-list-btn){flex-direction:row;gap:6px}
+/* chess.com's cell has pointer-events:none, so clicks fell through to the row link without these */
+.fr-list-btn,.fr-acc{pointer-events:auto;position:relative;z-index:2}
+.fr-list-btn{padding-left:6px !important;padding-right:6px !important}
+.fr-list-btn .fr-btn-logo{width:18px;height:18px}
+.fr-list-fallback{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:5px;background:#3a3835}
+.fr-acc{position:relative}
+/* the values stay stacked, and the dot hugs them rather than the edge of the cell */
+.fr-vals{position:relative;display:inline-flex;flex-direction:column;align-items:center}
+.fr-acc-mark{position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:var(--fr-accent)}
