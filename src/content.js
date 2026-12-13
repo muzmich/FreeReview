@@ -685,7 +685,7 @@ function renderMoveList() {
     if (!m) return '<td class="mv"></td>';
     const show = state.s.listIcons === 'all' || KEY.has(m.cls) || m.ply === lastBook;
     const col = show ? `style="color:${CLS[m.cls].color}"` : '';
-    return `<td class="mv"><span class="san" data-ply="${m.ply}" ${col}>${show ? icon(m.cls) : '<span class="ic sp"></span>'}${esc(m.san)}</span></td>`;
+    return `<td class="mv"><span class="san" data-ply="${m.ply}" ${col}>${show ? icon(m.cls) : '<span class="ic sp"></span>'}<span class="mt">${esc(m.san)}</span></span></td>`;
   };
   const tbar = (i) => {
     if (!state.s.showTimes || !state.times || state.times[i] == null) return '';
@@ -1100,9 +1100,10 @@ footer .gcross{height:80px}
 .ml td{padding:0;height:30px}
 .ml td.no{width:40px;padding-left:15px;font-weight:600;color:rgba(255,255,255,.5)}
 .ml td.mv{width:100px}
-.san{display:inline-flex;align-items:center;gap:2px;height:24px;cursor:pointer;font-weight:700;padding:0 4px;border-radius:4px;color:rgba(255,255,255,.72)}
-.san:hover{background:#3a3835}
-.san.cur{background:#4b4946;box-shadow:inset 0 -2px 0 #81b64c}
+.san{display:inline-flex;align-items:center;gap:2px;height:24px;cursor:pointer;font-weight:700;padding-left:4px;color:rgba(255,255,255,.72)}
+.san .mt{height:24px;line-height:24px;padding:0 4px;border-radius:3px}
+.san:hover .mt{background:#3a3835}
+.san.cur .mt{background:#4b4946;box-shadow:inset 0 -2px 0 rgba(255,255,255,.1)}
 .san .ic{width:18px;height:18px}
 .ic.sp{width:18px;height:18px}
 .times{text-align:right;padding-right:15px !important}
