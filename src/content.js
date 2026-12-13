@@ -182,7 +182,7 @@ function teardown() {
   if (state.analyzing) chrome.runtime.sendMessage({ from: 'content', type: 'cancel' }).catch(() => {});
   setMode('idle');
   document.querySelectorAll('.fr-btn, .fr-played-like').forEach((b) => b.remove());
-  Object.assign(state, { gameId: null, game: null, finished: false, moves: null, fens: null, evals: null, result: null, jobId: null, currentPly: null, analyzing: false, awaitingEnd: false, sawUnfinished: false });
+  Object.assign(state, { gameId: null, game: null, finished: false, moves: null, fens: null, evals: null, result: null, jobId: null, currentPly: null, analyzing: false, awaitingEnd: false, sawUnfinished: false, jumpTo: null });
 }
 
 // The game just ended (game-over popup appeared): re-fetch until chess.com reports it finished, then load + analyse.
@@ -356,6 +356,44 @@ function myColor() {
   return me === state.names.w ? 'w' : me === state.names.b ? 'b' : null;
 }
 
+// chess.com's move counters in the game-over popup are one link to its Game Review; with the option on,
+// clicking a counter opens Free Review on your first move of that type instead
+const TALLY_CLS = { greatfind: 'great', missedwin: 'miss' };
+function onTallyClick(e) {
+  const item = e.target.closest?.('.quick-analysis-animated-tally-item');
+  if (!item || !state.s?.countersOpenReview || !state.finished || !state.fens) return;
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const kind = [...item.classList].map((c) => c.match(/^quick-analysis-animated-tally-(?!item$)(\w+)$/)?.[1]).find(Boolean);
+  const color = myColor(); // read before openReview closes the popup
+  openReview();
+  state.jumpTo = { cls: TALLY_CLS[kind] || kind, color };
+  jumpToCounted();
+}
+// waits on the summary while results are still coming in; Stockfish may find none where chess.com did
+function jumpToCounted() {
+  const want = state.jumpTo;
+  if (!want) return;
+  if (state.mode !== 'summary') { state.jumpTo = null; return; }
+  const move = state.result?.moves.find((m) => m.cls === want.cls && (!want.color || m.color === want.color));
+  if (!move) { if (!state.analyzing) state.jumpTo = null; return; }
+  state.jumpTo = null;
+  setMode('review');
+  goToPly(move.ply);
+  holdPly(move.ply);
+}
+// closing the game-over popup makes chess.com rewind to the start a moment later, which can undo the jump
+function holdPly(ply, tries = 10) {
+  setTimeout(() => {
+    if (!tries || state.mode !== 'review' || state.currentPly !== ply) return;
+    const n = nodeFor(ply);
+    if (n && !n.matches('.selected') && !n.querySelector('.selected')) goToPly(ply);
+    holdPly(ply, tries - 1);
+  }, 250);
+}
+document.addEventListener('click', onTallyClick, true);
+
 // badge for "Played like": how far the game was above or below your actual rating
 const playedLikeClass = (diff) => diff >= 300 ? 'brilliant' : diff >= 150 ? 'great' : diff > -150 ? 'excellent'
   : diff > -300 ? 'inaccuracy' : diff > -500 ? 'mistake' : 'blunder';
@@ -464,6 +502,7 @@ chrome.runtime.onMessage.addListener((msg) => {
       saveSummary();
     }
     if (state.mode !== 'idle') { renderSummary(); renderMoveList(); refresh(); }
+    jumpToCounted();
   }
 });
 

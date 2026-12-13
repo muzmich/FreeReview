@@ -6,6 +6,7 @@ export const DEFAULTS = {
   openOnEnd: false,     // also open the review automatically when a game ends
   autoAnalyze: false,   // analyze finished games in the background as soon as they open
   showPlayedLike: true, // "Played like" rating in the game-over popup (needs analyzeOnEnd)
+  countersOpenReview: false, // clicking a move counter in the game-over popup opens Free Review on that move
   quickPass: true,      // quick depth-10 pass first, then refine to full depth
   threads: 0,           // parallel engines; 0 = auto (CPU cores - 1, max 8)
   showArrow: true,      // best-move arrow on the board
