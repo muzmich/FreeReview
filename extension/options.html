@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FreeReview settings</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#312e2b;color:#e8e6e3;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  main{max-width:680px;margin:40px auto;padding:0 20px}
+  h1{display:flex;align-items:center;gap:12px;font-size:26px;margin:0 0 4px}
+  h1 img{width:36px;height:36px}
+  .ver{color:#8b8987;font-size:13px;margin-bottom:28px}
+  section{background:#262522;border-radius:10px;padding:6px 22px;margin-bottom:18px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#a7a6a2;margin:18px 0 6px}
+  .row{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid #3a3835}
+  h2+.row{border-top:0}
+  .row .txt{flex:1}
+  .row .txt b{display:block;font-weight:700}
+  .row .txt small{color:#a7a6a2;font-size:13px}
+  input[type=range]{width:180px;accent-color:#81b64c}
+  .val{min-width:64px;text-align:right;font-weight:800}
+  select,input[type=number]{font:inherit;color:#e8e6e3;background:#3a3835;border:1px solid #4b4946;border-radius:6px;padding:6px 8px}
+  input[type=number]{width:90px}
+  .switch{position:relative;width:46px;height:26px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;background:#4b4946;border-radius:13px;cursor:pointer;transition:.15s}
+  .switch span::before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+  .switch input:checked+span{background:#81b64c}
+  .switch input:checked+span::before{transform:translateX(20px)}
+  button{font:inherit;font-weight:700;color:#fff;background:#3a3835;border:1px solid #4b4946;border-radius:6px;padding:8px 14px;cursor:pointer}
+  button:hover{background:#45423e}
+  button.danger{border-color:#7a2f2a}
+  .saved{position:fixed;bottom:20px;right:20px;background:#81b64c;color:#fff;font-weight:700;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s}
+  .saved.on{opacity:1}
+  .hint{color:#a7a6a2;font-size:13px;margin:4px 0 14px}
+</style>
+</head>
+<body>
+<main>
+  <h1><img src="icon128.png" alt="">FreeReview</h1>
+  <div class="ver" id="ver"></div>
+
+  <section>
+    <h2>Engine</h2>
+    <div class="row"><div class="txt"><b>Search depth</b><small>Higher is more accurate but slower. 16 takes about a minute for a 40-move game; 20 can take several minutes.</small></div>
+      <input type="range" id="depth" min="10" max="24" step="1"><div class="val" id="depthVal"></div></div>
+    <div class="row"><div class="txt"><b>Hash size</b><small>Memory for the engine's transposition table.</small></div>
+      <select id="hash"><option value="16">16 MB</option><option value="32">32 MB</option><option value="64">64 MB</option><option value="128">128 MB</option><option value="256">256 MB</option></select></div>
+    <div class="row"><div class="txt"><b>Parallel engines</b><small>Stockfish instances analysing different positions at the same time. More is faster but uses more CPU while it runs.</small></div>
+      <select id="threads"></select></div>
+    <div class="row"><div class="txt"><b>Quick first pass</b><small>Show a review within seconds from a fast depth-10 pass, then refine it to the full depth in the background.</small></div>
+      <label class="switch"><input type="checkbox" id="quickPass"><span></span></label></div>
+  </section>
+
+  <section>
+    <h2>When a game ends</h2>
+    <div class="row"><div class="txt"><b>Start analysis when a game ends</b><small>Begins the moment the game-over popup appears, so the review is ready by the time you open it. Nothing runs while you're playing.</small></div>
+      <label class="switch"><input type="checkbox" id="analyzeOnEnd"><span></span></label></div>
+    <div class="row"><div class="txt"><b>Open the review automatically</b><small>Switch the sidebar to Free Review as soon as a game ends, without clicking the button.</small></div>
+      <label class="switch"><input type="checkbox" id="openOnEnd"><span></span></label></div>
+    <div class="row"><div class="txt"><b>Auto-analyze finished games</b><small>Also analyse any finished game you open (e.g. older games), not only ones that just ended.</small></div>
+      <label class="switch"><input type="checkbox" id="autoAnalyze"><span></span></label></div>
+  </section>
+
+  <section>
+    <h2>Board</h2>
+    <div class="row"><div class="txt"><b>Move icons on the board</b><small>Tint the move's squares and show its classification icon.</small></div>
+      <label class="switch"><input type="checkbox" id="showBoardIcons"><span></span></label></div>
+    <div class="row"><div class="txt"><b>Best-move arrow</b><small>Show what the engine preferred when the move wasn't best.</small></div>
+      <label class="switch"><input type="checkbox" id="showArrow"><span></span></label></div>
+    <div class="row"><div class="txt"><b>Eval bar</b><small>Evaluation bar to the left of the board.</small></div>
+      <label class="switch"><input type="checkbox" id="showEvalBar"><span></span></label></div>
+  </section>
+
+  <section>
+    <h2>Review</h2>
+    <div class="row"><div class="txt"><b>Icons in the move list</b><small>Only notable moves (like chess.com), or every move.</small></div>
+      <select id="listIcons"><option value="notable">Notable moves</option><option value="all">All moves</option></select></div>
+    <div class="row"><div class="txt"><b>Time per move</b><small>Show how long each move took.</small></div>
+      <label class="switch"><input type="checkbox" id="showTimes"><span></span></label></div>
+    <div class="row"><div class="txt"><b>Next: playback speed</b><small>Delay between moves when Next plays through to the next key move.</small></div>
+      <input type="range" id="stepMs" min="150" max="2000" step="50"><div class="val" id="autoplayVal"></div></div>
+  </section>
+
+  <section>
+    <h2>Buttons</h2>
+    <div class="row"><div class="txt"><b>Sidebar button</b><small>Free Review under chess.com's Game Review button.</small></div>
+      <label class="switch"><input type="checkbox" id="sidebarButton"><span></span></label></div>
+    <div class="row"><div class="txt"><b>Game-over popup button</b><small>Free Review in the popup shown when a game ends.</small></div>
+      <label class="switch"><input type="checkbox" id="popupButton"><span></span></label></div>
+    <div class="row"><div class="txt"><b>Games list</b><small>On your games page: a Free Review button next to Review, and FreeReview accuracy for games you've reviewed. Games reviewed by chess.com are left as they are.</small></div>
+      <label class="switch"><input type="checkbox" id="listButton"><span></span></label></div>
+  </section>
+
+  <section>
+    <h2>Storage</h2>
+    <div class="row"><div class="txt"><b>Games kept in cache</b><small>Analysed games reopen instantly. <span id="cacheInfo"></span></small></div>
+      <input type="number" id="cacheSize" min="0" max="500" step="10"></div>
+    <div class="row"><div class="txt"><b>Clear cached analyses</b><small>Settings are kept.</small></div>
+      <button class="danger" id="clear">Clear cache</button></div>
+    <div class="row"><div class="txt"><b>Reset settings</b><small>Back to defaults.</small></div>
+      <button id="reset">Reset</button></div>
+  </section>
+  <p class="hint">Changes are saved automatically and apply to open chess.com tabs right away.</p>
+</main>
+<div class="saved" id="saved">Saved</div>
+<script type="module" src="options.js"></script>
+</body>
+</html>
