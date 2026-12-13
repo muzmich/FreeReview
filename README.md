@@ -17,6 +17,9 @@ A Chrome extension that gives you a free game review on chess.com. Stockfish run
 Ratings are estimates from accuracy, not chess.com's model.
 
 ## Install
+**[Get FreeReview from the Chrome Web Store](https://chromewebstore.google.com/detail/freereview-%E2%80%93-100%25-free-ch/goiagldmhfdddmhbpgkadmieegdmlmhd)**, then open a finished game on chess.com and click **Free Review**.
+
+To run it from source instead:
 1. Build it (`npm install`, then `npm run build`), or unzip a release somewhere permanent.
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension/` folder.
 3. Open a finished game on chess.com and click **Free Review**.
