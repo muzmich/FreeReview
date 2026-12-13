@@ -1,7 +1,7 @@
 import { DEFAULTS, loadSettings, saveSettings } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
-const BOOL = ['analyzeOnEnd', 'openOnEnd', 'quickPass', 'autoAnalyze', 'showBoardIcons', 'showArrow', 'showEvalBar', 'showTimes', 'sidebarButton', 'popupButton', 'listButton'];
+const BOOL = ['analyzeOnEnd', 'openOnEnd', 'quickPass', 'autoAnalyze', 'showPlayedLike', 'showBoardIcons', 'showArrow', 'showEvalBar', 'showTimes', 'sidebarButton', 'popupButton', 'listButton'];
 const NUM = ['depth', 'hash', 'threads', 'stepMs', 'cacheSize'];
 const STR = ['listIcons'];
 

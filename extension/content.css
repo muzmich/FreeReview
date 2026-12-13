@@ -25,6 +25,13 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 color-mix(in srgb,var(--fr-accent) 55%,#000),0 1px 2px rgba(0,0,0,.14),0 2px 4px rgba(0,0,0,.1) !important}
 .fr-btn.fr-clone:hover{filter:brightness(1.1)}
 .fr-btn.fr-clone:disabled{opacity:.5;cursor:default}
+/* same sizes and fonts as chess.com's rating card right above it */
+.fr-played-like{display:flex;align-items:center;justify-content:center;gap:8px;margin: 0 16px}
+.fr-pl-icon{width:40px;height:40px;flex:none}
+.fr-pl-icon svg{width:100%;height:100%;display:block}
+.fr-pl-text{display:flex;flex-direction:column;gap:4px;text-align:left}
+.fr-pl-text b{font:800 28px/28px "Chess Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff}
+.fr-pl-text span{font:600 14px/17px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:rgba(255,255,255,.72)}
 .fr-btn-logo{width:26px;height:26px;display:inline-block;flex:none}
 /* fallback when chess.com's button isn't found */
 .fr-btn.fr-fallback{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;margin-top:10px;border:0;border-radius:8px;cursor:pointer;font:800 18px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff;background:var(--fr-accent);box-shadow:0 4px 0 color-mix(in srgb,var(--fr-accent) 55%,#000)}

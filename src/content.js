@@ -91,7 +91,7 @@ function parseRoute() {
 let lastPath = null;
 const tick = () => {
   if (location.pathname !== lastPath) { lastPath = location.pathname; onRoute(); }
-  if (state.gameId) ensureButtons();
+  if (state.gameId) { ensureButtons(); showPlayedLike(); }
   // chess.com re-renders its sidebar while the page loads, which drops our panel: mount it again
   if (state.mode !== 'idle' && !state.top?.isConnected) setMode(state.mode);
   syncNative();
@@ -181,7 +181,7 @@ async function onRoute() {
 function teardown() {
   if (state.analyzing) chrome.runtime.sendMessage({ from: 'content', type: 'cancel' }).catch(() => {});
   setMode('idle');
-  document.querySelectorAll('.fr-btn').forEach((b) => b.remove());
+  document.querySelectorAll('.fr-btn, .fr-played-like').forEach((b) => b.remove());
   Object.assign(state, { gameId: null, game: null, finished: false, moves: null, fens: null, evals: null, result: null, jobId: null, currentPly: null, analyzing: false, awaitingEnd: false, sawUnfinished: false });
 }
 
@@ -347,6 +347,40 @@ function ensureButtons() {
     }
     b.disabled = !state.finished;
     b.title = state.finished ? 'Free Stockfish review' : 'Available once the game is finished';
+  }
+}
+
+// you sit at the bottom of the board; chess.com's names tell us which color that is
+function myColor() {
+  const me = document.querySelector('.player-component.player-bottom .cc-user-username-component')?.textContent.trim();
+  return me === state.names.w ? 'w' : me === state.names.b ? 'b' : null;
+}
+
+// badge for "Played like": how far the game was above or below your actual rating
+const playedLikeClass = (diff) => diff >= 300 ? 'brilliant' : diff >= 150 ? 'great' : diff > -150 ? 'excellent'
+  : diff > -300 ? 'inaccuracy' : diff > -500 ? 'mistake' : 'blunder';
+
+// "Played like" card under your rating in the game-over popup (only with "Start analysis when a game ends" on)
+function showPlayedLike() {
+  const stats = document.querySelector('.game-over-stats-component');
+  if (!stats) return;
+  const color = state.names ? myColor() : null;
+  const rating = state.s.showPlayedLike && state.s.analyzeOnEnd && !state.analyzing && color ? state.result?.rating[color] : null;
+  const actual = +state.elo?.[color] || null;
+  let el = stats.parentElement.querySelector(':scope > .fr-played-like');
+  if (!rating) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'fr-played-like';
+    el.title = "Free Review's estimate from your accuracy, not chess.com's model";
+    stats.after(el);
+  }
+  // without a known rating there is nothing to compare with, so no badge
+  const cls = actual ? playedLikeClass(rating - actual) : '';
+  const key = `${rating}|${cls}`;
+  if (el.dataset.key !== key) {
+    el.dataset.key = key;
+    el.innerHTML = `${cls ? `<span class="fr-pl-icon">${ICONS[cls]}</span>` : ''}<span class="fr-pl-text"><b>${Number(rating)}</b><span>Played like</span></span>`;
   }
 }
 
