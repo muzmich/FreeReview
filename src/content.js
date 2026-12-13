@@ -85,8 +85,9 @@ document.documentElement.style.setProperty('--fr-accent', ACCENT);
 
 // ---------- routing ----------
 function parseRoute() {
-  const m = location.pathname.match(/^\/game\/(?:(live|daily)\/)?(\d+)/);
-  return m ? { type: m[1] || null, id: m[2] } : null;
+  // chess.com uses /game/123, /game/live/123 and /live/game/123
+  const m = location.pathname.match(/^\/(?:game\/(?:(live|daily)\/)?|(live|daily)\/game\/)(\d+)/);
+  return m ? { type: m[1] || m[2] || null, id: m[3] } : null;
 }
 let lastPath = null;
 const tick = () => {
@@ -124,7 +125,7 @@ function decorateGamesList() {
   if (!summaries) { if (!loadingSummaries) { loadingSummaries = true; loadSummaries().then(() => { loadingSummaries = false; decorateGamesList(); }); } return; }
   for (const row of document.querySelectorAll('.game-history-games-row')) {
     const link = row.querySelector('a.game-history-games-row-link')?.getAttribute('href') || '';
-    const m = link.match(/\/game\/(live|daily)\/(\d+)/);
+    const m = link.match(/\/(?=game\/|(?:live|daily)\/game\/)(?:game\/)?(live|daily)\/(?:game\/)?(\d+)/);
     const cell = row.querySelector('.game-accuracy-component');
     if (!m || !cell) continue;
     const [, type, id] = m;
@@ -171,6 +172,7 @@ function decorateGamesList() {
 
 async function onRoute() {
   const r = parseRoute();
+  if (r && r.id === state.gameId) return; // same game, chess.com only rewrote the address
   teardown();
   if (!r) return;
   state.gameId = r.id;
