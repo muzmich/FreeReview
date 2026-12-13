@@ -95,7 +95,7 @@ const tick = () => {
   // chess.com re-renders its sidebar while the page loads, which drops our panel: mount it again
   if (state.mode !== 'idle' && !state.top?.isConnected) setMode(state.mode);
   syncNative();
-  if (state.gameId && state.sawUnfinished && !state.endCheck && document.querySelector('.game-over-modal-shell-container, .game-over-modal-content')) onGameOver();
+  if (state.gameId && state.awaitingEnd && !state.endCheck && document.querySelector('.game-over-modal-shell-container, .game-over-modal-content')) onGameOver();
   if (isGamesListPage()) decorateGamesList();
 };
 setInterval(tick, 700);
@@ -182,12 +182,13 @@ function teardown() {
   if (state.analyzing) chrome.runtime.sendMessage({ from: 'content', type: 'cancel' }).catch(() => {});
   setMode('idle');
   document.querySelectorAll('.fr-btn').forEach((b) => b.remove());
-  Object.assign(state, { gameId: null, game: null, finished: false, moves: null, fens: null, evals: null, result: null, jobId: null, currentPly: null, analyzing: false });
+  Object.assign(state, { gameId: null, game: null, finished: false, moves: null, fens: null, evals: null, result: null, jobId: null, currentPly: null, analyzing: false, awaitingEnd: false, sawUnfinished: false });
 }
 
 // The game just ended (game-over popup appeared): re-fetch until chess.com reports it finished, then load + analyse.
 async function onGameOver() {
   state.endCheck = true;
+  state.sawUnfinished = true; // the popup says it just ended, even if no earlier request got through
   const id = state.gameId;
   for (let i = 0; i < 15 && state.gameId === id && !state.finished; i++) {
     await loadGame(state.route);
@@ -201,25 +202,32 @@ async function onGameOver() {
 async function fetchGame({ type, id }) {
   for (const t of type ? [type] : ['live', 'daily']) {
     const r = await fetch(`/callback/${t}/game/${id}`, { credentials: 'include' }).catch(() => null);
-    if (r && r.ok) { const j = await r.json(); if (j?.game) return j; }
+    if (r && r.ok) { const j = await r.json().catch(() => null); if (j?.game) return j; }
   }
   return null;
 }
 
 async function loadGame(route) {
   const data = await fetchGame(route);
-  if (state.gameId !== route.id || !data) return;
+  // state.finished: another call (poll or popup check) has already loaded this game
+  if (state.gameId !== route.id || state.finished) return;
+  // While a game is being played the request can fail or come back empty: keep waiting for the end either way
+  const wait = () => {
+    state.awaitingEnd = true;
+    state.route = route;
+    clearTimeout(state.pollTimer);
+    state.pollTimer = setTimeout(() => { if (state.gameId === route.id && !state.finished) loadGame(route); }, 15000);
+  };
+  if (!data) return wait();
   const g = data.game;
   state.game = data;
   state.finished = !!g.isFinished && (!g.type || g.type === 'chess');
   if (!g.isFinished) {
     // game in progress: nothing is analysed. We only wait for it to end (game-over popup, or a slow poll as fallback).
     state.sawUnfinished = true;
-    state.route = route;
-    clearTimeout(state.pollTimer);
-    state.pollTimer = setTimeout(() => { if (state.gameId === route.id && !state.finished) loadGame(route); }, 15000);
-    return;
+    return wait();
   }
+  state.awaitingEnd = false;
   if (!state.finished) return;
   const justEnded = !!state.sawUnfinished;
   state.sawUnfinished = false;
