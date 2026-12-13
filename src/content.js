@@ -560,7 +560,7 @@ function ensureApp() {
     <div class="progress"><div></div><span class="ptxt"></span></div>
     <div class="top only-review">
       <div class="coach"><div class="avatar">${ICONS.brilliant}</div><div class="bubble rv"></div></div>
-      <div class="actions"><button class="btn2" data-act="prevkey">${BACK_SVG} Previous</button><button class="btn1" data-act="next">${NEXT_SVG} Next</button></div>
+      <div class="actions"><button class="btn2" data-act="prev">${BACK_SVG} Previous</button><button class="btn1" data-act="next">${NEXT_SVG} Next</button></div>
     </div>
 
     <div class="scroll">
@@ -597,7 +597,7 @@ function ensureApp() {
     else if (act === 'newgame') { const n = nativeNewGame(); if (n) n.click(); else location.assign('/play/online'); }
     else if (act === 'start') { setMode('review'); goToPly(0); }
     else if (act === 'next') nav('next');
-    else if (act === 'prevkey') nav('prevkey');
+    else if (act === 'prev') nav('prev');
     else if (act === 'more') { root.querySelector('.summary').classList.toggle('all'); }
   });
   root.querySelectorAll('.graph').forEach((g) => {
@@ -901,10 +901,9 @@ function nav(kind) {
       goToPly(expected);
       if (expected >= target) stopAutoplay();
     }, state.s.stepMs);
-  } else if (kind === 'prevkey') {
+  } else if (kind === 'prev') {
     stopAutoplay();
-    const prev = [...ms].reverse().find((m) => m.ply < cur && KEY.has(m.cls));
-    goToPly(prev ? prev.ply : 0);
+    goToPly(Math.max(0, cur - 1)); // one move back from wherever you are
   }
 }
 

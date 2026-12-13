@@ -4,7 +4,7 @@ Free game review on chess.com game pages. It runs Stockfish 19 (lite, WASM) loca
 
 Clicking **Free Review** (under chess.com's Game Review button, or in the game-over popup) replaces the whole right sidebar with a review view, like chess.com's review page:
 - **Summary:** a comment bubble, the eval graph, player avatars, accuracy, classification counts (the chevron expands the full list and flips to close it), an estimated Game Rating, and Advanced Stats (opening, tactics, strategy, endgame), with a Start Review button.
-- **Review:** a comment bubble for each move, Previous (jumps back to the previous key move) and Next (plays through the moves and stops just before the next key move; press again to see it), its own move list with icons and time spent per move, and the graph. Hovering either graph shows the eval at that point; clicking jumps to the move. chess.com's own navigation bar and New game / Rematch buttons stay at the bottom of the sidebar.
+- **Review:** a comment bubble for each move, Previous (one move back) and Next (plays through the moves and stops just before the next key move; press again to see it), its own move list with icons and time spent per move, and the graph. Hovering either graph shows the eval at that point; clicking jumps to the move. chess.com's own navigation bar and New game / Rematch buttons stay at the bottom of the sidebar.
 - **On the board:** the move's squares are tinted, an icon sits on the destination square, a best-move arrow is drawn (in chess.com's own arrow layer) and an eval bar is shown, styled like chess.com's.
 - ✕ closes the review and brings chess.com's sidebar back.
 
